@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>คำนวณ 总入款金额 / 出款 แบบแม่นยำ</title>
+<style>
+body { font-family: Arial; background: #f0f2f5; text-align: center; padding: 40px; }
+textarea { width: 90%; max-width: 700px; height: 300px; font-size: 16px; padding: 10px; margin-bottom: 10px; }
+button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+.result { margin-top: 20px; font-size: 18px; text-align: left; display: inline-block; }
+</style>
+</head>
+<body>
+
+<h2>📋 คำนวณ 总入款金额 / 出款 (แม่นยำทุกบรรทัด)</h2>
+<textarea id="input" placeholder="วางข้อความทั้งหมดที่นี่..."></textarea><br>
+<button onclick="calculate()">คำนวณรวม</button>
+
+<div class="result" id="result"></div>
+
+<script>
+function calculate() {
+    const text = document.getElementById("input").value;
+    const lines = text.split(/\n/);
+
+    let sumIn = 0;   // 总入款金额
+    let sumOut = 0;  // 出款
+
+    lines.forEach(line => {
+        line = line.trim();
+        if (!line) return;
+
+        let numStr = '';
+
+        // หาเครื่องหมาย : หรือ ： ตัวสุดท้าย
+        const lastColonIndex = Math.max(line.lastIndexOf(':'), line.lastIndexOf('：'));
+        if (lastColonIndex !== -1) {
+            numStr = line.slice(lastColonIndex + 1).replace(/,/g,'').trim();
+        } else {
+            // ถ้าไม่มี colon แต่เป็น 出款 ให้ดึงตัวเลขหลังคำว่า 出款
+            if (line.includes("出款")) {
+                numStr = line.replace("出款",'').replace(/,/g,'').trim();
+            } else if (line.includes("总入款金额")) {
+                // กรณี 总入款金额 ไม่มี colon
+                numStr = line.replace("总入款金额",'').replace(/,/g,'').trim();
+            }
+        }
+
+        // ข้ามถ้าเป็น - หรือว่าง
+        if (!numStr || numStr === '-') return;
+
+        const num = parseFloat(numStr);
+        if (isNaN(num)) return;
+
+        if (line.includes("总入款金额")) {
+            sumIn += num;
+        } else if (line.includes("出款")) {
+            sumOut += num;
+        }
+    });
+
+    document.getElementById("result").innerHTML = `
+        <p>总入款金额 รวม: ${sumIn.toLocaleString()}</p>
+        <p>出款 รวม: ${sumOut.toLocaleString()}</p>
+    `;
+}
+</script>
+
+</body>
+</html>
